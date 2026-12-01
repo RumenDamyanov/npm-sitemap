@@ -1,6 +1,6 @@
 # @rumenx/sitemap
 
-[![CI](https://github.com/RumenDamyanov/npm-sitemap/actions/workflows/ci.yml/badge.svg)](https://github.com/RumenDamyanov/npm-sitemap/actions)
+[![CI](https://github.com/RumenDamyanov/npm-sitemap/actions/workflows/ci.yml/badge.svg)](https://github.com/RumenDamyanov/npm-sitemap/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/RumenDamyanov/npm-sitemap/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/RumenDamyanov/npm-sitemap/actions/workflows/github-code-scanning/codeql)
 [![Dependabot](https://github.com/RumenDamyanov/npm-sitemap/actions/workflows/dependabot/dependabot-updates/badge.svg)](https://github.com/RumenDamyanov/npm-sitemap/actions/workflows/dependabot/dependabot-updates)
 [![codecov](https://codecov.io/gh/RumenDamyanov/npm-sitemap/branch/master/graph/badge.svg)](https://codecov.io/gh/RumenDamyanov/npm-sitemap)
@@ -23,8 +23,6 @@ _Supporting images, videos, translations, Google News, and more with 100% type s
 - 📱 **Modern Standards** - Follows latest XML sitemap protocol specifications
 - 🧪 **Battle Tested** - 97%+ test coverage with 376+ test cases
 
-## 💡 Inspiration
-
 ## 📦 Multi-Language Sitemap Family
 
 This package is part of a comprehensive sitemap generation suite created by the same author for multiple programming languages:
@@ -33,7 +31,9 @@ This package is part of a comprehensive sitemap generation suite created by the 
 - **🐹 Go**: [RumenDamyanov/go-sitemap](https://github.com/RumenDamyanov/go-sitemap) - Go module (go.rumenx.com)
 - **🟨 Node.js**: This package - NPM package for JavaScript/TypeScript
 
-All three implementations share the same **core philosophy and feature set**:
+The three packages cover the same job. Each one documents its own methods.
+
+They share this feature set:
 
 - **Comprehensive support** - Images, videos, news, translations, and multilingual content
 - **Production-ready architecture** - Built for real-world applications handling large-scale sitemaps
@@ -73,12 +73,9 @@ const sitemap = new Sitemap();
 // Add URLs
 sitemap
   .add('https://example.com/')
-  .add('https://example.com/about', {
-    lastmod: new Date(),
-    changefreq: 'monthly',
-    priority: 0.8,
-  })
-  .add('https://example.com/products', {
+  .add('https://example.com/about', new Date(), 0.8, 'monthly')
+  .addItem({
+    loc: 'https://example.com/products',
     lastmod: '2023-12-01',
     changefreq: 'weekly',
     priority: 0.9,
@@ -146,7 +143,8 @@ sitemap.addItem(richMediaItem);
 
 ```typescript
 // Add multilingual content
-sitemap.add('https://example.com/en/about', {
+sitemap.addItem({
+  loc: 'https://example.com/en/about',
   translations: [
     { language: 'en', url: 'https://example.com/en/about' },
     { language: 'es', url: 'https://example.com/es/acerca-de' },
@@ -159,8 +157,9 @@ sitemap.add('https://example.com/en/about', {
 ### Google News Sitemaps
 
 ```typescript
-sitemap.add('https://example.com/news/breaking-news', {
-  news: {
+sitemap.addItem({
+  loc: 'https://example.com/news/breaking-news',
+  googlenews: {
     sitename: 'Example News',
     language: 'en',
     publication_date: new Date(),
@@ -173,7 +172,8 @@ sitemap.add('https://example.com/news/breaking-news', {
 ### Mobile and AMP Pages
 
 ```typescript
-sitemap.add('https://example.com/article', {
+sitemap.addItem({
+  loc: 'https://example.com/article',
   alternates: [
     {
       url: 'https://m.example.com/article',
@@ -443,7 +443,8 @@ async function generateSitemap() {
   // Add dynamic content
   const posts = await getAllPosts();
   posts.forEach(post => {
-    sitemap.add(`/blog/${post.slug}`, {
+    sitemap.addItem({
+      loc: `/blog/${post.slug}`,
       lastmod: post.updatedAt,
       changefreq: 'weekly',
       priority: 0.7,
@@ -452,7 +453,8 @@ async function generateSitemap() {
 
   const products = await getAllProducts();
   products.forEach(product => {
-    sitemap.add(`/products/${product.slug}`, {
+    sitemap.addItem({
+      loc: `/products/${product.slug}`,
       lastmod: product.updatedAt,
       changefreq: 'monthly',
       priority: 0.8,
@@ -472,19 +474,16 @@ async function generateSitemap() {
 The package provides comprehensive error handling with detailed error messages:
 
 ```typescript
-import { ValidationError } from '@rumenx/sitemap';
+const sitemap = new Sitemap({ validate: true });
 
 try {
-  sitemap.add('invalid-url');
+  sitemap.add('not a url');
 } catch (error) {
-  if (error instanceof ValidationError) {
-    console.log('Field:', error.field);
-    console.log('Type:', error.type);
-    console.log('Message:', error.message);
-    console.log('Value:', error.value);
-  }
+  console.error(error instanceof Error ? error.message : error);
 }
 ```
+
+`add()` throws an `Error` whose message lists the field names. `ValidationError` is the shape of each problem inside `DataValidator`. It is not a class you can test with `instanceof`. Validation runs only when the sitemap was created with `validate: true`.
 
 ## 🌟 Migration Guide
 
@@ -499,13 +498,35 @@ const sm = sitemap.createSitemap({ urls });
 // After (@rumenx/sitemap)
 import { Sitemap } from '@rumenx/sitemap';
 const sm = new Sitemap();
-sm.add('/', { changefreq: 'daily', priority: 1.0 });
+sm.add('/', undefined, 1.0, 'daily');
 ```
+
+Guides for formats, indexes, and validation live in the [wiki](https://github.com/RumenDamyanov/npm-sitemap/wiki).
 
 ## 📋 Requirements
 
 - **Node.js**: 22.23.4+, 24.22.1+, or 26.12.1+
 - **TypeScript**: >= 4.5.0 (for TypeScript projects)
+
+## 🔗 Recommended projects
+
+- 📰 [@rumenx/feed](https://github.com/RumenDamyanov/npm-feed) — RSS and Atom feeds
+- 🔍 [@rumenx/seo](https://github.com/RumenDamyanov/npm-seo) — Meta tags and structured data
+- 🤖 [@rumenx/chatbot](https://github.com/RumenDamyanov/npm-chatbot) — AI chat completions
+- 🐘 [php-sitemap](https://github.com/RumenDamyanov/php-sitemap) — The PHP package
+
+## 🧪 Development
+
+```bash
+npm ci
+npm test
+npm run test:coverage
+npm run lint
+npm run typecheck
+npm run quality
+```
+
+`npm run quality` runs lint, the type check, and the tests.
 
 ## 🤝 Contributing
 
