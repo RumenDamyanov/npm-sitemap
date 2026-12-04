@@ -30,8 +30,9 @@ This package is part of a comprehensive sitemap generation suite created by the 
 - **🐘 PHP**: [RumenDamyanov/php-sitemap](https://github.com/RumenDamyanov/php-sitemap) (formerly laravel-sitemap) - Composer package
 - **🐹 Go**: [RumenDamyanov/go-sitemap](https://github.com/RumenDamyanov/go-sitemap) - Go module (go.rumenx.com)
 - **🟨 Node.js**: This package - NPM package for JavaScript/TypeScript
+- **🦀 Rust**: [RumenDamyanov/rust-sitemap](https://github.com/RumenDamyanov/rust-sitemap) - Rust crate
 
-The three packages cover the same job. Each one documents its own methods.
+Each package documents its own methods.
 
 They share this feature set:
 
