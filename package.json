@@ -27,8 +27,8 @@
   "license": "MIT",
   "author": "Rumen Damyanov <contact@rumenx.com>",
   "funding": {
-    "type": "github",
-    "url": "https://github.com/sponsors/RumenDamyanov"
+    "type": "liberapay",
+    "url": "https://liberapay.com/RumenX"
   },
   "type": "module",
   "exports": {
